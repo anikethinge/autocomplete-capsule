@@ -1,0 +1,67 @@
+{
+  "name": "omni-complete-ps07",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "description": "PS-07 English Autocomplete Engine — Native macOS Desktop App",
+  "scripts": {
+    "seed": "node scripts/seed.js",
+    "test": "node tests/engine.test.js",
+    "bench": "node scripts/benchmark.js",
+    "desktop": "node scripts/seed.js --if-missing && electron .",
+    "build:mac": "node scripts/seed.js --if-missing && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dmg"
+  },
+  "build": {
+    "appId": "com.omnicomplete.ps07",
+    "productName": "OmniComplete",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "packages/**/*",
+      "apps/web/**/*",
+      "data/dictionary.json",
+      "data/bigrams.json",
+      "package.json"
+    ],
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.productivity",
+      "identity": null
+    },
+    "dmg": {
+      "title": "Install OmniComplete (PS-07)",
+      "window": {
+        "width": 540,
+        "height": 380
+      },
+      "contents": [
+        {
+          "x": 140,
+          "y": 190,
+          "type": "file"
+        },
+        {
+          "x": 400,
+          "y": 190,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "extraResources": [
+      {
+        "from": "electron/ax-watcher",
+        "to": "ax-watcher"
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "author": "Aniket Hinge"
+}

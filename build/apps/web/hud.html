@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>OmniComplete Capsule</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      background: transparent;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    }
+    .capsule {
+      margin: 4px;
+      padding: 5px;
+      border-radius: 16px;
+      background: rgba(24, 26, 33, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 10px;
+      border-radius: 11px;
+      color: #f3f4f6;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .row.active {
+      background: #0a84ff;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .badge {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.8);
+    }
+    .row.active .badge {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="capsule" id="capsule"></div>
+  <script>
+    const cap = document.getElementById("capsule");
+    const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    async function poll() {
+      try {
+        const res = await fetch("/v1/hud");
+        if (!res.ok) return;
+        const data = await res.json();
+        const items = (data.suggestions || []).slice(0, 4);
+        if (!items.length || !data.visible) {
+          cap.innerHTML = "";
+          return;
+        }
+        cap.innerHTML = items.map((it, idx) => `
+          <div class="row ${idx === data.activeIndex ? "active" : ""}" data-idx="${idx}">
+            <span>${esc(it.display)}</span>
+            <span class="badge">${idx === 0 ? "Tab" : `#${idx + 1}`}</span>
+          </div>
+        `).join("");
+
+        cap.querySelectorAll(".row").forEach((el) => {
+          el.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            fetch("/v1/hud/accept", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ index: Number(el.dataset.idx) }),
+            });
+          });
+        });
+      } catch {}
+    }
+
+    setInterval(poll, 50);
+  </script>
+</body>
+</html>

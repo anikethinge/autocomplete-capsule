@@ -1,0 +1,38 @@
+{
+  "profile": {
+    "name": "Aniket Hinge",
+    "email": "aniket.hinge@example.com",
+    "phone": "+91 98765 43210",
+    "college": "Polaris School of Technology, Bengaluru",
+    "github": "https://github.com/anikethinge",
+    "city": "Bengaluru"
+  },
+  "learnedWords": [
+    {
+      "word": "hai",
+      "freq": 9650,
+      "lang": "hi-rom",
+      "region": "global",
+      "tone": "casual",
+      "native": "है",
+      "userClicks": 1,
+      "lastUsedAt": 1796294244248,
+      "isCustom": false
+    },
+    {
+      "word": "aur",
+      "freq": 9400,
+      "lang": "hi-rom",
+      "region": "global",
+      "tone": "casual",
+      "native": "और",
+      "userClicks": 1,
+      "lastUsedAt": 1796294517722,
+      "isCustom": false
+    }
+  ],
+  "telemetry": {
+    "totalAccepts": 2,
+    "totalCharsSaved": 0
+  }
+}

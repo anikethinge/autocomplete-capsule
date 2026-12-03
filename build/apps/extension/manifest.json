@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "OmniComplete — Everywhere Cursor Autocomplete",
+  "version": "1.0.0",
+  "description": "Fast, ranked English + Hinglish autocomplete above your cursor across Gmail, WhatsApp Web, LinkedIn, GitHub, and any web form.",
+  "permissions": ["storage"],
+  "host_permissions": ["http://localhost:3000/*", "http://127.0.0.1:3000/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html" },
+  "content_scripts": [{ "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_idle" }]
+}

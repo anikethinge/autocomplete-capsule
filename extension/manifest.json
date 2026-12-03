@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "OmniComplete Capsule",
+  "version": "1.0.0",
+  "description": "Floating 4-word English autocomplete capsule above your cursor on websites, search boxes, and chat inputs.",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}
