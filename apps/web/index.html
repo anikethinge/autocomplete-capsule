@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniComplete — Pure English Studio</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-mark">OC</div>
+      <div>
+        <h1>OmniComplete <span class="badge-accent">Pure English</span></h1>
+        <p class="subtitle">Calm Writing Studio · 55,102-Word Core &amp; More Database</p>
+      </div>
+    </div>
+
+    <div class="pill-group" role="tablist">
+      <button id="nav-studio-btn" type="button" class="pill-btn active">Writing Studio</button>
+      <button id="nav-dict-btn" type="button" class="pill-btn">Dictionary &amp; Chrome</button>
+      <button id="nav-lab-btn" type="button" class="pill-btn">Engine Lab</button>
+    </div>
+
+    <div class="topbar-right">
+      <span id="engine-status" class="status-pill loading">Loading English DB...</span>
+      <button id="theme-toggle" type="button" class="icon-btn" title="Toggle theme">☀️ / 🌙</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- VIEW 1: CALM WRITING STUDIO -->
+    <section id="view-studio" class="view-panel">
+      <div class="studio-toolbar">
+        <div class="toolbar-group">
+          <span class="mini-label">Tone</span>
+          <div class="seg" id="tone-seg">
+            <button type="button" class="seg-btn active" data-tone="neutral">Balanced</button>
+            <button type="button" class="seg-btn" data-tone="formal">Formal</button>
+            <button type="button" class="seg-btn" data-tone="tech">Tech</button>
+            <button type="button" class="seg-btn" data-tone="academic">Academic</button>
+          </div>
+        </div>
+
+        <div class="toolbar-group">
+          <span class="mini-label">Calmness</span>
+          <select id="calm-select" class="compact-select">
+            <option value="2" selected>2+ chars</option>
+            <option value="3">3+ chars</option>
+            <option value="1">1+ char</option>
+          </select>
+        </div>
+
+        <div class="toolbar-group">
+          <span class="mini-label">Typo Fix</span>
+          <select id="fuzzy-toggle" class="compact-select">
+            <option value="on" selected>On</option>
+            <option value="off">Off</option>
+          </select>
+        </div>
+
+        <div class="toolbar-group">
+          <span class="mini-label">Shortcuts</span>
+          <span class="muted"><kbd>Tab</kbd> 1st · <kbd>Tab+2..4</kbd> 2nd–4th</span>
+        </div>
+      </div>
+
+      <div class="demo-bar">
+        <span class="demo-label">Try:</span>
+        <button type="button" class="chip-btn" data-demo="Looking forward ">Phrase</button>
+        <button type="button" class="chip-btn" data-demo="I am ">Context</button>
+        <button type="button" class="chip-btn" data-demo="cant">Contraction</button>
+        <button type="button" class="chip-btn" data-demo="pro">Prefix</button>
+        <button type="button" class="chip-btn" data-demo="algoritm">Typo Fix</button>
+        <button type="button" class="chip-btn" data-demo="Hello, my name is ">Profile</button>
+      </div>
+
+      <div class="editor-card">
+        <div class="editor-head">
+          <span class="muted">Type naturally — <kbd>Tab</kbd> gets #1, <kbd>Tab+2..4</kbd> picks #2–#4, <kbd>↓</kbd> or <strong>+ More</strong> expands, <kbd>Esc</kbd> mutes</span>
+          <div class="inline-row">
+            <button id="copy-doc-btn" type="button" class="btn-primary">Copy</button>
+            <button id="export-md-btn" type="button" class="btn-ghost">Export .md</button>
+            <button id="clear-doc-btn" type="button" class="btn-ghost">Clear</button>
+          </div>
+        </div>
+
+        <div class="composer-stage" id="composer-stage">
+          <div id="ghost-backdrop" class="ghost-backdrop" aria-hidden="true"></div>
+          <textarea id="composer-input" class="composer-textarea" spellcheck="false" autocomplete="off"
+            placeholder="Start typing in pure English... Try 'Looking forward ', 'I am ', 'cant', or 'pro'..."></textarea>
+
+          <div id="floating-pill" class="floating-pill bar" hidden></div>
+        </div>
+
+        <div class="editor-foot">
+          <div class="doc-metrics">
+            <span id="word-count">0 words</span> ·
+            <span id="char-count">0 chars</span> ·
+            <span id="chars-saved">0 keystrokes saved</span> ·
+            <span id="accept-rate">0% acceptance</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: DICTIONARY EXPLORER & CHROME GUIDE -->
+    <section id="view-dict" class="view-panel" hidden>
+      <div class="two-col-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Search All 55,102 English Words</h2>
+              <p class="muted">Explore Core + "More" suggestions and click any lower item to boost its personal rank.</p>
+            </div>
+          </div>
+          <div class="combobox-wrapper">
+            <input id="search-input" type="text" class="search-input" autocomplete="off"
+              placeholder="Type any prefix (e.g. 'arch', 'ack', 'hypo', 'defin')..." />
+            <button id="search-more-btn" type="button" class="btn-ghost">+ More</button>
+            <button id="clear-search-btn" type="button" class="btn-ghost">✕</button>
+          </div>
+          <ul id="search-suggestions" class="suggestion-list search-dropdown" role="listbox" hidden></ul>
+        </div>
+
+        <div class="card">
+          <h2>Custom Words &amp; Pruning</h2>
+          <form id="add-word-form" style="margin-top:0.6rem">
+            <div class="inline-form">
+              <input id="new-word-text" type="text" placeholder="Add English word..." required />
+              <input id="new-word-freq" type="number" value="9500" min="1" max="10000" style="width:90px" />
+              <select id="new-word-cat">
+                <option value="general">General</option>
+                <option value="tech">Tech</option>
+                <option value="business">Formal</option>
+                <option value="academic">Academic</option>
+              </select>
+              <button type="submit" class="btn-primary">+ Add</button>
+            </div>
+            <p id="add-word-msg" class="save-msg"></p>
+          </form>
+
+          <form id="delete-word-form" style="margin-top:0.7rem">
+            <div class="inline-form">
+              <input id="del-word-text" type="text" placeholder="Delete exact word..." required />
+              <button type="submit" class="btn-danger">Delete</button>
+              <button id="reset-learning-btn" type="button" class="btn-ghost">Reset Learning</button>
+            </div>
+            <p id="del-word-msg" class="save-msg"></p>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Personal Profile Autofill</h2>
+          <p class="muted small-text">Typing <code>"my name is "</code>, <code>"my email is "</code>, <code>"my github is "</code>, or <code>"best regards,"</code> inserts these values.</p>
+          <form id="profile-form" class="profile-grid">
+            <label>Full Name <input id="prof-name" type="text" /></label>
+            <label>Email <input id="prof-email" type="email" /></label>
+            <label>Phone <input id="prof-phone" type="text" /></label>
+            <label>College / Org <input id="prof-college" type="text" /></label>
+            <label>GitHub URL <input id="prof-github" type="text" /></label>
+            <label>City <input id="prof-city" type="text" /></label>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Save Profile</button>
+              <span id="profile-save-msg" class="save-msg"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Chrome Extension Guide</h2>
+          <p class="muted small-text">Load unpacked from <code>apps/extension</code> in <code>chrome://extensions</code> (works 100% offline across all websites).</p>
+          <div class="chrome-list">
+            <div><strong>Auto-Tone Sites:</strong> Gmail, Outlook, Notion, LinkedIn (Formal) · GitHub, Linear, Stack Overflow (Tech) · WhatsApp, Slack, Discord, ChatGPT, Claude, Gemini (Balanced)</div>
+            <div><strong>Auto-Excluded:</strong> VS Code Web, Monaco/CodeMirror editors, password/OTP/card inputs, and browser system pages.</div>
+            <div><strong>Shortcuts:</strong> <kbd>Tab</kbd> accept · <kbd>↓</kbd> or <kbd>Ctrl+Space</kbd> expand <em>+ More</em> · <kbd>Esc</kbd> mute current word.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ENGINE LAB -->
+    <section id="view-lab" class="view-panel" hidden>
+      <div class="two-col-grid">
+        <div class="card">
+          <div class="card-header compact">
+            <h2>⚡ Speed Proof: Trie vs. Linear</h2>
+            <span id="dict-size-badge" class="badge">0 words</span>
+          </div>
+          <div class="metric-tiles">
+            <div class="tile tile-trie"><span class="tile-label">Trie Lookup</span><strong id="metric-trie-ms">0.00 ms</strong></div>
+            <div class="tile tile-linear"><span class="tile-label">Linear O(N·L)</span><strong id="metric-linear-ms">0.00 ms</strong></div>
+            <div class="tile tile-speedup"><span class="tile-label">Speedup</span><strong id="metric-speedup">—</strong></div>
+            <div class="tile"><span class="tile-label">Nodes Visited</span><strong id="metric-nodes">0</strong></div>
+          </div>
+          <div class="sparkline-wrap">
+            <canvas id="latency-chart" width="420" height="100"></canvas>
+            <div class="chart-legend"><span><i class="dot dot-trie"></i>Trie ms</span><span><i class="dot dot-linear"></i>Linear ms</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header compact">
+            <h2>🌳 Core + "More" Trie Stats</h2>
+            <span id="compression-badge" class="badge">0% compressed</span>
+          </div>
+          <div id="trie-path-chain" class="path-chain"><span class="path-node root">root</span></div>
+          <div class="trie-meta-grid">
+            <div><span class="muted">Core DB:</span> <strong id="stat-core">0</strong></div>
+            <div><span class="muted">"More" DB:</span> <strong id="stat-more">0</strong></div>
+            <div><span class="muted">Trie Nodes:</span> <strong id="stat-nodes">0</strong></div>
+            <div><span class="muted">Bigrams:</span> <strong id="stat-bigrams">0</strong></div>
+            <div><span class="muted">Trigrams:</span> <strong id="stat-trigrams">0</strong></div>
+            <div><span class="muted">Next:</span> <code id="stat-branches">—</code></div>
+          </div>
+        </div>
+
+        <div class="card full-span">
+          <div class="card-header compact">
+            <h2>📊 Live Ranking Score Breakdown</h2>
+            <span id="active-tier-badge" class="badge">IDLE</span>
+          </div>
+          <p class="formula-line"><code>Score = (log₂(1+freq) + 3.4·log₂(1+2·clicks) + recency + bigram + trigram) × tone − penalty</code></p>
+          <div id="score-inspector" class="score-inspector">
+            <p class="muted small-text">Type in Writing Studio or Dictionary search, then open Engine Lab to inspect the latest ranking math.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

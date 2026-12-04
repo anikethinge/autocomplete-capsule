@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "OmniComplete — Calm English Autocomplete",
+  "version": "2.0.0",
+  "description": "Calm, offline-first pure English autocomplete with a Core + More database across Gmail, Docs, Slack, WhatsApp Web, GitHub, and AI chats.",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*",
+    "http://localhost:3000/*",
+    "http://127.0.0.1:3000/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "OmniComplete Settings"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["vendor/data/*.json"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

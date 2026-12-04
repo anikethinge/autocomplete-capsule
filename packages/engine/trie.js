@@ -4,7 +4,60 @@ export class TrieNode {
     this.children = new Map();
     this.entries = [];
     this.isEnd = false;
+    this.maxFreq = 0;
   }
+}
+
+class MaxHeap {
+  constructor() {
+    this.data = [];
+  }
+  get size() {
+    return this.data.length;
+  }
+  push(node) {
+    const a = this.data;
+    a.push(node);
+    let i = a.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (a[p].maxFreq >= a[i].maxFreq) break;
+      [a[p], a[i]] = [a[i], a[p]];
+      i = p;
+    }
+  }
+  pop() {
+    const a = this.data;
+    const top = a[0];
+    const last = a.pop();
+    if (a.length > 0) {
+      a[0] = last;
+      let i = 0;
+      const n = a.length;
+      while (true) {
+        let best = i;
+        const l = i * 2 + 1;
+        const r = l + 1;
+        if (l < n && a[l].maxFreq > a[best].maxFreq) best = l;
+        if (r < n && a[r].maxFreq > a[best].maxFreq) best = r;
+        if (best === i) break;
+        [a[i], a[best]] = [a[best], a[i]];
+        i = best;
+      }
+    }
+    return top;
+  }
+}
+
+function recomputeNodeMaxFreq(node) {
+  let max = 0;
+  for (const e of node.entries) {
+    if ((e.freq || 0) > max) max = e.freq || 0;
+  }
+  for (const ch of node.children.values()) {
+    if (ch.maxFreq > max) max = ch.maxFreq;
+  }
+  node.maxFreq = max;
 }
 
 export class PrefixTrie {
@@ -18,7 +71,9 @@ export class PrefixTrie {
   insert(key, entry) {
     if (!key) return false;
     const norm = key.toLowerCase();
+    const freq = Number(entry?.freq || 100);
     let node = this.root;
+    if (freq > node.maxFreq) node.maxFreq = freq;
     for (const ch of norm) {
       let next = node.children.get(ch);
       if (!next) {
@@ -27,6 +82,7 @@ export class PrefixTrie {
         this.nodeCount += 1;
       }
       node = next;
+      if (freq > node.maxFreq) node.maxFreq = freq;
     }
     const idx = node.entries.findIndex((e) => e.word === entry.word);
     if (idx >= 0) {
@@ -57,15 +113,18 @@ export class PrefixTrie {
     return { node, trace: { prefix: norm, path, matchedDepth: norm.length, nodesVisited, foundPrefix: true } };
   }
 
-  searchPrefix(prefix, { maxCollect = 80 } = {}) {
+  searchPrefix(prefix, { maxCollect = 60, maxVisited = 450 } = {}) {
     const { node, trace } = this.findNode(prefix);
     if (!node) return { matches: [], trace };
     const matches = [];
-    const queue = [node];
-    let head = 0;
+    const heap = new MaxHeap();
+    heap.push(node);
     let visited = trace.nodesVisited;
-    while (head < queue.length && matches.length < maxCollect) {
-      const curr = queue[head++];
+    let steps = 0;
+
+    while (heap.size > 0 && matches.length < maxCollect && steps < maxVisited) {
+      const curr = heap.pop();
+      steps += 1;
       if (curr.isEnd) {
         for (const e of curr.entries) {
           matches.push(e);
@@ -75,11 +134,15 @@ export class PrefixTrie {
       if (matches.length >= maxCollect) break;
       for (const child of curr.children.values()) {
         visited += 1;
-        queue.push(child);
+        heap.push(child);
       }
     }
+
     trace.nodesVisited = visited;
-    trace.branchChildren = Array.from(node.children.keys()).slice(0, 10);
+    trace.branchChildren = Array.from(node.children.values())
+      .sort((a, b) => b.maxFreq - a.maxFreq)
+      .map((c) => c.char)
+      .slice(0, 10);
     return { matches, trace };
   }
 
@@ -110,9 +173,10 @@ export class PrefixTrie {
         this.nodeCount = Math.max(1, this.nodeCount - 1);
         prunedNodes += 1;
       } else {
-        break;
+        recomputeNodeMaxFreq(curr);
       }
     }
+    recomputeNodeMaxFreq(this.root);
     return { deleted: true, prunedNodes };
   }
 

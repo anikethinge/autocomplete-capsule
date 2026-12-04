@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>OmniComplete — Pure English</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 344px;
+      padding: 14px;
+      font: 12.5px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      background: #0d1018;
+      color: #f1f5f9;
+    }
+
+    .hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 12px;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+    .title { font-weight: 700; font-size: 14px; letter-spacing: -0.01em; }
+    .sub { font-size: 11px; color: #94a3b8; }
+
+    /* iOS/macOS Switch */
+    .switch { position: relative; display: inline-block; width: 38px; height: 22px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      background: #273147;
+      border-radius: 999px;
+      transition: background 140ms ease;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 140ms ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+    .switch input:checked + .slider { background: #2563eb; }
+    .switch input:checked + .slider::before { transform: translateX(16px); }
+
+    .card {
+      background: #151a27;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 11px;
+      margin-bottom: 10px;
+    }
+    .site-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .site-host {
+      font-weight: 600;
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      flex-shrink: 0;
+    }
+    .pill.off { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .btn-row { display: flex; gap: 6px; }
+    .action-btn {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #1d2436;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      flex: 1;
+    }
+    .action-btn:hover { background: #263047; }
+    .action-btn.warn {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+    }
+
+    /* Interactive Quick Test */
+    .quick-label {
+      display: block;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    #quick-test-input {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #0d1018;
+      color: #f8fafc;
+      font-size: 12.5px;
+      outline: none;
+    }
+    #quick-test-input:focus { border-color: #3b82f6; }
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 7px;
+      min-height: 24px;
+      align-items: center;
+    }
+    .q-chip {
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      background: rgba(37, 99, 235, 0.18);
+      color: #bfdbfe;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .q-chip:hover { background: #2563eb; color: #fff; }
+
+    /* Segmented Pill Groups */
+    .seg-group { margin-bottom: 9px; }
+    .seg-label {
+      display: block;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .seg {
+      display: flex;
+      background: #151a27;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      border-radius: 7px;
+      padding: 5px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .seg-btn:hover { color: #e2e8f0; }
+    .seg-btn.active { background: #2563eb; color: #ffffff; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stats {
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <div class="hdr">
+    <div class="brand">
+      <div class="logo">OC</div>
+      <div>
+        <div class="title">OmniComplete</div>
+        <div class="sub">Pure English · Calm Bar</div>
+      </div>
+    </div>
+    <label class="switch" title="Enable OmniComplete">
+      <input id="enabled" type="checkbox" />
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <div class="card">
+    <div class="site-top">
+      <span id="site-host" class="site-host">Checking tab...</span>
+      <span id="site-pill" class="pill">—</span>
+    </div>
+    <div class="btn-row">
+      <button id="pause-site-btn" class="action-btn" type="button">Pause site</button>
+      <button id="snooze-btn" class="action-btn" type="button">Snooze 1h</button>
+      <button id="reload-tab-btn" class="action-btn warn" type="button" hidden>Refresh</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="quick-label">Quick Test (Click chip to complete)</span>
+    <input id="quick-test-input" type="text" placeholder="Try 'pro', 'looking ', 'cant', 'I am '..." autocomplete="off" />
+    <div id="quick-chips" class="quick-chips"><span class="sub">Ready — type above to preview</span></div>
+  </div>
+
+  <div class="seg-group">
+    <span class="seg-label">Tone</span>
+    <div class="seg" data-setting="tone">
+      <button type="button" class="seg-btn" data-val="auto">Auto</button>
+      <button type="button" class="seg-btn" data-val="formal">Formal</button>
+      <button type="button" class="seg-btn" data-val="tech">Tech</button>
+      <button type="button" class="seg-btn" data-val="academic">Academic</button>
+    </div>
+  </div>
+
+  <div class="seg-group">
+    <span class="seg-label">Where to Show</span>
+    <div class="seg" data-setting="siteMode">
+      <button type="button" class="seg-btn" data-val="all">All Sites</button>
+      <button type="button" class="seg-btn" data-val="recommended">Writing Sites Only</button>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="seg-group">
+      <span class="seg-label">Calmness</span>
+      <div class="seg" data-setting="minChars">
+        <button type="button" class="seg-btn" data-val="2">2+</button>
+        <button type="button" class="seg-btn" data-val="3">3+</button>
+        <button type="button" class="seg-btn" data-val="1">1+</button>
+      </div>
+    </div>
+
+    <div class="seg-group">
+      <span class="seg-label">Capsule Theme</span>
+      <div class="seg" data-setting="theme">
+        <button type="button" class="seg-btn" data-val="auto">Auto</button>
+        <button type="button" class="seg-btn" data-val="light">Light</button>
+        <button type="button" class="seg-btn" data-val="dark">Dark</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:8px 11px;font-size:11px;color:#94a3b8;">
+    <strong style="color:#eef2ff;">Shortcuts:</strong>
+    <code>Tab</code> = 1st · <code>Tab+2</code> = 2nd · <code>Tab+3</code> = 3rd · <code>Tab+4</code> = 4th · <code>↓</code> / <code>+ More</code> = up to 9 · <code>Esc</code> = hide
+  </div>
+
+  <div class="stats">
+    <span id="stat-words">Loading DB...</span>
+    <span id="stat-saved">0 chars saved</span>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

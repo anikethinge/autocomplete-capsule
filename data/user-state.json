@@ -7,32 +7,9 @@
     "github": "https://github.com/anikethinge",
     "city": "Bengaluru"
   },
-  "learnedWords": [
-    {
-      "word": "hai",
-      "freq": 9650,
-      "lang": "hi-rom",
-      "region": "global",
-      "tone": "casual",
-      "native": "है",
-      "userClicks": 1,
-      "lastUsedAt": 1796294244248,
-      "isCustom": false
-    },
-    {
-      "word": "aur",
-      "freq": 9400,
-      "lang": "hi-rom",
-      "region": "global",
-      "tone": "casual",
-      "native": "और",
-      "userClicks": 1,
-      "lastUsedAt": 1796294517722,
-      "isCustom": false
-    }
-  ],
+  "learnedWords": [],
   "telemetry": {
-    "totalAccepts": 2,
+    "totalAccepts": 0,
     "totalCharsSaved": 0
   }
 }

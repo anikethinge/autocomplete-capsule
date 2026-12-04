@@ -13,12 +13,12 @@
     .capsule {
       margin: 4px;
       padding: 5px;
-      border-radius: 16px;
-      background: rgba(24, 26, 33, 0.92);
+      border-radius: 14px;
+      background: rgba(18, 21, 30, 0.94);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
       display: flex;
       flex-direction: column;
       gap: 2px;
@@ -28,14 +28,14 @@
       align-items: center;
       justify-content: space-between;
       padding: 5px 10px;
-      border-radius: 11px;
-      color: #f3f4f6;
+      border-radius: 9px;
+      color: #e5eaf5;
       font-size: 13px;
       font-weight: 500;
       cursor: pointer;
     }
     .row.active {
-      background: #0a84ff;
+      background: #2563eb;
       color: #ffffff;
       font-weight: 600;
     }
@@ -44,7 +44,7 @@
       padding: 1px 6px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.14);
-      color: rgba(255, 255, 255, 0.8);
+      color: rgba(255, 255, 255, 0.85);
     }
     .row.active .badge {
       background: rgba(255, 255, 255, 0.25);
@@ -71,7 +71,7 @@
         cap.innerHTML = items.map((it, idx) => `
           <div class="row ${idx === data.activeIndex ? "active" : ""}" data-idx="${idx}">
             <span>${esc(it.display)}</span>
-            <span class="badge">${idx === 0 ? "Tab" : `#${idx + 1}`}</span>
+            <span class="badge">${idx === 0 ? "Tab" : `⌥${idx + 1}`}</span>
           </div>
         `).join("");
 
@@ -88,7 +88,7 @@
       } catch {}
     }
 
-    setInterval(poll, 50);
+    setInterval(poll, 60);
   </script>
 </body>
 </html>

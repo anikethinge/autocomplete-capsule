@@ -181,8 +181,12 @@ async function initEngine() {
   engine = new AutocompleteEngine();
 
   const dictionary = JSON.parse(fs.readFileSync(path.join(APP_ROOT, "data/dictionary.json"), "utf-8"));
+  const morePath = path.join(APP_ROOT, "data/more-dictionary.json");
+  const moreDictionary = fs.existsSync(morePath) ? JSON.parse(fs.readFileSync(morePath, "utf-8")) : [];
   const bigrams = JSON.parse(fs.readFileSync(path.join(APP_ROOT, "data/bigrams.json"), "utf-8"));
-  engine.loadAll({ dictionary, bigrams });
+  const triPath = path.join(APP_ROOT, "data/trigrams.json");
+  const trigrams = fs.existsSync(triPath) ? JSON.parse(fs.readFileSync(triPath, "utf-8")) : {};
+  engine.loadAll({ dictionary, moreDictionary, bigrams, trigrams });
 
   const stateFile = getUserStateFile();
   if (fs.existsSync(stateFile)) {
