@@ -17,6 +17,7 @@ const MIME = {
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
   ".md": "text/markdown; charset=utf-8",
+  ".zip": "application/zip",
 };
 
 const readJsonSafe = (p, fallback) => {
@@ -180,21 +181,26 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, engine.getTelemetry());
     }
 
-    if (pathname === "/" || pathname === "/index.html") {
+    if (pathname === "/studio") {
       res.writeHead(302, { Location: "/apps/web/index.html" });
       return res.end();
     }
 
-    const safe = path.normalize(pathname).replace(/^(\.\.[/\\])+/, "");
+    const reqPath = pathname === "/" ? "/index.html" : pathname;
+    const safe = path.normalize(reqPath).replace(/^(\.\.[/\\])+/, "");
     const full = path.join(ROOT, safe);
     if (!full.startsWith(ROOT) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
       res.writeHead(404);
       return res.end("Not Found");
     }
-    res.writeHead(200, {
+    const headers = {
       "Content-Type": MIME[path.extname(full)] || "application/octet-stream",
       "Access-Control-Allow-Origin": "*",
-    });
+    };
+    if (path.extname(full) === ".zip") {
+      headers["Content-Disposition"] = `attachment; filename="${path.basename(full)}"`;
+    }
+    res.writeHead(200, headers);
     fs.createReadStream(full).pipe(res);
   } catch (err) {
     sendJson(res, 500, { error: err.message });

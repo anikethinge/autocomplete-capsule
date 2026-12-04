@@ -8,6 +8,7 @@
     "start": "node apps/api/server.js",
     "seed": "node scripts/seed.js && npm run sync:ext",
     "sync:ext": "mkdir -p apps/extension/vendor/engine apps/extension/vendor/data && cp packages/engine/index.js packages/engine/trie.js apps/extension/vendor/engine/ && cp data/dictionary.json data/more-dictionary.json data/bigrams.json data/trigrams.json apps/extension/vendor/data/",
+    "zip:ext": "mkdir -p downloads dist && (cd apps/extension && zip -r -X ../../downloads/omnicomplete-extension.zip . -x \"*.DS_Store\") && cp downloads/omnicomplete-extension.zip dist/omnicomplete-chrome-extension-v1.0.0.zip",
     "test": "node tests/engine.test.js",
     "bench": "node scripts/benchmark.js",
     "desktop": "node scripts/seed.js --if-missing && electron .",

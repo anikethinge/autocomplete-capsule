@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniComplete — Offline Chrome Autocomplete Extension</title>
+  <meta name="description" content="Download OmniComplete for Chrome. 55,102 pure-English words, chained next-word prediction, and sub-millisecond offline suggestions." />
+  <link rel="stylesheet" href="./landing.css" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="brand" href="./">
+      <span class="monogram">OC</span>
+      <span class="brand-name">OmniComplete</span>
+      <span class="ver">v1.0</span>
+    </a>
+    <nav class="nav-links">
+      <a href="./apps/web/index.html">Web Studio</a>
+      <a href="https://github.com/anikethinge/autocomplete-capsule" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">Chrome Manifest V3 · 100% Offline</p>
+      <h1>Quiet, instant English autocomplete for Chrome.</h1>
+      <p class="lead">
+        55,102 pure-English words, smart next-word chaining, and instant typo recovery—running locally in your browser with zero tracking.
+      </p>
+
+      <div class="actions">
+        <a
+          id="download-btn"
+          class="btn-primary"
+          href="./downloads/omnicomplete-extension.zip"
+          download="omnicomplete-extension.zip"
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>Download Extension (.zip)</span>
+          <span class="size-tag">602 KB</span>
+        </a>
+        <a class="btn-secondary" href="./apps/web/index.html">Open Web Studio</a>
+      </div>
+      <p id="download-note" class="download-note">Unzip and load in Chrome Developer Mode in under 30 seconds.</p>
+    </section>
+
+    <section class="preview-card" aria-label="Live autocomplete preview">
+      <div class="preview-bar">
+        <span class="preview-label">Live Preview</span>
+        <div class="sample-pills">
+          <button type="button" class="sample-btn" data-sample="write a ">write a …</button>
+          <button type="button" class="sample-btn" data-sample="how do ">how do …</button>
+          <button type="button" class="sample-btn" data-sample="Looking forward ">Looking forward …</button>
+          <button type="button" class="sample-btn" data-sample="algoritm">algoritm</button>
+        </div>
+      </div>
+
+      <div class="composer">
+        <input
+          id="demo-input"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Type here and press Tab (or Tab + 2..5)…"
+        />
+        <div id="demo-capsule" class="demo-capsule" hidden></div>
+      </div>
+    </section>
+
+    <section class="steps-card" aria-label="How to install in Chrome">
+      <div class="steps-head">
+        <h2>Install in Chrome</h2>
+        <span class="steps-sub">Developer Mode · Load unpacked</span>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step">
+          <span class="step-num">01</span>
+          <h3>Download &amp; Unzip</h3>
+          <p>Download <code>omnicomplete-extension.zip</code> above and extract the folder on your computer.</p>
+        </div>
+
+        <div class="step">
+          <span class="step-num">02</span>
+          <h3>Enable Developer Mode</h3>
+          <p>
+            Open Chrome Extensions and switch on <strong>Developer mode</strong> in the top-right corner.
+          </p>
+          <button id="copy-ext-url" type="button" class="copy-pill">
+            <code>chrome://extensions</code>
+            <span id="copy-ext-label">Copy</span>
+          </button>
+        </div>
+
+        <div class="step">
+          <span class="step-num">03</span>
+          <h3>Click Load Unpacked</h3>
+          <p>Click <strong>Load unpacked</strong>, select the unzipped folder, and press <kbd>Tab</kbd> anywhere you type.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="keys">
+      <span><kbd>Tab</kbd> Insert #1</span>
+      <span><kbd>Tab + 2..5</kbd> Pick chip</span>
+      <span><kbd>Enter</kbd> Send / Newline</span>
+      <span><kbd>Esc</kbd> Dismiss</span>
+    </div>
+    <div class="meta">
+      <a href="https://github.com/anikethinge/autocomplete-capsule/releases/tag/v1.0.0" target="_blank" rel="noreferrer">Mirror Release v1.0.0</a>
+      <span>·</span>
+      <span>MIT License</span>
+    </div>
+  </footer>
+
+  <script type="module" src="./landing.js"></script>
+</body>
+</html>
