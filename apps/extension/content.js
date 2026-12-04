@@ -545,7 +545,7 @@
     cap.className = `cap ${expandedMore ? "shelf" : "bar"}${isLight ? " light" : ""}${tabHeld ? " tab-held" : ""}`;
 
     if (!expandedMore) {
-      const chipsHtml = items.slice(0, 4).map((s, i) => {
+      const chipsHtml = items.slice(0, 5).map((s, i) => {
         const badge = chipShortcutLabel(i);
         return `
           <li class="chip ${i === activeIdx ? "on" : ""}" data-i="${i}" role="option" aria-selected="${i === activeIdx}">

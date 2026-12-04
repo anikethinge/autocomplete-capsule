@@ -356,9 +356,24 @@ const CURATED_BIGRAMS = {
   forward: [["to", 99]],
   let: [["me", 97], ["us", 94], ["you", 85], ["them", 78]],
   see: [["you", 98], ["if", 84], ["what", 80]],
-  you: [["soon", 94], ["know", 92], ["tomorrow", 90], ["later", 86], ["can", 84], ["have", 82]],
-  how: [["are", 98], ["about", 90], ["to", 88], ["is", 86], ["do", 84]],
-  what: [["is", 97], ["are", 92], ["about", 88], ["do", 86], ["time", 84]],
+  you: [["soon", 94], ["know", 92], ["tomorrow", 90], ["later", 86], ["can", 91], ["have", 88], ["want", 85], ["need", 84]],
+  how: [["are", 98], ["about", 90], ["to", 93], ["is", 86], ["do", 89], ["much", 88], ["many", 87], ["long", 86], ["can", 85]],
+  what: [["is", 98], ["are", 94], ["do", 92], ["time", 90], ["about", 88], ["movie", 86], ["happened", 84], ["should", 83]],
+  a: [["great", 97], ["good", 96], ["new", 95], ["quick", 93], ["simple", 92], ["better", 90], ["few", 89], ["lot", 88], ["list", 87], ["short", 86]],
+  an: [["example", 97], ["important", 95], ["update", 94], ["overview", 92], ["option", 90], ["issue", 89], ["idea", 87]],
+  the: [["best", 97], ["first", 95], ["same", 94], ["most", 93], ["following", 91], ["next", 90], ["main", 89], ["latest", 88], ["world", 86]],
+  write: [["a", 98], ["an", 95], ["the", 93], ["some", 90], ["clear", 88], ["clean", 86], ["about", 85]],
+  create: [["a", 98], ["an", 95], ["the", 92], ["your", 90], ["new", 89], ["custom", 86]],
+  build: [["a", 98], ["an", 94], ["the", 92], ["scalable", 88], ["modern", 86]],
+  explain: [["how", 97], ["why", 95], ["the", 94], ["what", 92], ["this", 90], ["in", 86]],
+  summarize: [["the", 98], ["this", 95], ["each", 90], ["all", 88]],
+  give: [["me", 98], ["you", 93], ["a", 92], ["us", 90], ["an", 88]],
+  show: [["me", 98], ["how", 94], ["the", 92], ["all", 88], ["examples", 85]],
+  tell: [["me", 98], ["us", 94], ["you", 92], ["the", 88]],
+  make: [["sure", 98], ["a", 95], ["it", 94], ["the", 92], ["sense", 90], ["this", 88]],
+  find: [["out", 97], ["the", 95], ["a", 94], ["more", 90], ["all", 88]],
+  send: [["me", 96], ["the", 95], ["a", 93], ["you", 91], ["an", 89]],
+  share: [["the", 96], ["a", 94], ["your", 92], ["this", 90], ["with", 88]],
   best: [["regards", 99], ["wishes", 94], ["practices", 90]],
   kind: [["regards", 99], ["of", 88]],
   warm: [["regards", 99], ["welcome", 88]],
@@ -387,7 +402,6 @@ const CURATED_BIGRAMS = {
   free: [["to", 99]],
   get: [["back", 96], ["started", 92], ["it", 88]],
   sorry: [["for", 98], ["about", 94], ["to", 92]],
-  what: [["is", 98], ["are", 94], ["do", 92], ["time", 90], ["about", 88], ["movie", 86]],
   which: [["one", 97], ["is", 95], ["way", 90], ["movie", 86]],
   where: [["is", 98], ["are", 95], ["do", 92], ["can", 88]],
   when: [["is", 98], ["will", 95], ["are", 92], ["do", 88]],
@@ -457,6 +471,73 @@ const CURATED_TRIGRAMS = {
   "there is": [["a", 95], ["no", 94], ["an", 90]],
   "it is": [["a", 95], ["not", 94], ["working", 90], ["important", 88]],
   "this is": [["a", 96], ["the", 94], ["awesome", 90], ["great", 88]],
+  "write a": [["clear", 97], ["short", 96], ["detailed", 94], ["simple", 93], ["quick", 92], ["summary", 90], ["python", 88], ["complete", 86]],
+  "create a": [["new", 98], ["simple", 95], ["clean", 93], ["custom", 91], ["quick", 89], ["list", 87]],
+  "build a": [["simple", 97], ["fast", 95], ["scalable", 93], ["modern", 91], ["complete", 89]],
+  "make a": [["list", 97], ["plan", 95], ["quick", 93], ["decision", 91], ["simple", 89]],
+  "explain how": [["to", 98], ["the", 95], ["this", 93], ["it", 91]],
+  "explain the": [["difference", 97], ["concept", 95], ["main", 93], ["steps", 91], ["code", 89]],
+  "explain why": [["this", 97], ["the", 95], ["it", 93]],
+  "summarize the": [["key", 98], ["main", 96], ["article", 94], ["following", 92], ["document", 90]],
+  "give me": [["a", 97], ["some", 95], ["the", 93], ["an", 91], ["five", 89]],
+  "show me": [["how", 98], ["the", 95], ["an", 93], ["some", 91], ["examples", 89]],
+  "tell me": [["about", 97], ["how", 95], ["what", 94], ["why", 92], ["more", 90]],
+  "help me": [["with", 97], ["understand", 95], ["write", 94], ["fix", 92], ["build", 90]],
+  "how do": [["i", 98], ["you", 96], ["we", 94], ["they", 91], ["people", 88]],
+  "how can": [["i", 98], ["we", 96], ["you", 94], ["this", 90]],
+  "how to": [["use", 97], ["build", 95], ["create", 94], ["fix", 93], ["improve", 92], ["write", 90], ["make", 88]],
+  "how much": [["time", 97], ["does", 95], ["is", 93], ["more", 91]],
+  "how many": [["times", 96], ["people", 94], ["ways", 92], ["days", 90]],
+  "how long": [["does", 97], ["will", 95], ["did", 93], ["have", 91]],
+  "what does": [["this", 97], ["it", 95], ["the", 93], ["that", 91]],
+  "what can": [["i", 97], ["we", 95], ["you", 93], ["be", 90]],
+  "what are": [["the", 98], ["some", 95], ["your", 93], ["you", 91]],
+  "what kind": [["of", 99]],
+  "why is": [["it", 97], ["this", 95], ["the", 94], ["there", 92], ["that", 90]],
+  "why does": [["it", 97], ["this", 95], ["the", 93]],
+  "why did": [["you", 96], ["they", 94], ["it", 92], ["the", 90]],
+  "when will": [["you", 97], ["the", 95], ["it", 93], ["we", 91]],
+  "where can": [["i", 98], ["we", 96], ["you", 93]],
+  "where is": [["the", 98], ["this", 95], ["your", 93]],
+  "compare the": [["two", 97], ["following", 95], ["options", 93], ["pros", 91]],
+  "list the": [["top", 97], ["main", 95], ["best", 93], ["key", 91]],
+  "i can": [["help", 97], ["send", 95], ["share", 94], ["check", 92], ["make", 90], ["see", 88]],
+  "i should": [["be", 96], ["have", 94], ["check", 92], ["probably", 90]],
+  "i just": [["wanted", 97], ["finished", 95], ["sent", 93], ["checked", 91], ["got", 89]],
+  "i really": [["appreciate", 97], ["like", 95], ["enjoy", 93], ["need", 91], ["want", 89]],
+  "you can": [["use", 97], ["check", 95], ["find", 94], ["download", 92], ["see", 90]],
+  "you should": [["be", 96], ["try", 94], ["check", 92], ["always", 90]],
+  "you will": [["need", 96], ["find", 94], ["see", 92], ["be", 90]],
+  "please check": [["the", 97], ["if", 95], ["this", 93], ["out", 91]],
+  "please send": [["me", 98], ["the", 95], ["us", 92], ["over", 90]],
+  "please share": [["the", 97], ["your", 95], ["this", 93]],
+  "please review": [["the", 97], ["this", 95], ["and", 93]],
+  "trying to": [["figure", 96], ["understand", 95], ["fix", 94], ["build", 92], ["find", 90]],
+  "planning to": [["build", 96], ["launch", 94], ["update", 92], ["meet", 90]],
+  "used to": [["be", 97], ["create", 94], ["build", 92], ["handle", 90]],
+  "supposed to": [["be", 98], ["work", 95], ["do", 93]],
+  "based on": [["the", 98], ["your", 95], ["this", 93], ["recent", 91]],
+  "according to": [["the", 98], ["recent", 94], ["our", 92]],
+  "due to": [["the", 98], ["an", 94], ["recent", 91]],
+  "instead of": [["using", 96], ["the", 95], ["making", 92], ["just", 90]],
+  "in terms": [["of", 99]],
+  "terms of": [["performance", 96], ["the", 95], ["quality", 93], ["cost", 91], ["time", 89]],
+  "part of": [["the", 98], ["this", 95], ["our", 93], ["a", 91]],
+  "end of": [["the", 98], ["this", 94], ["today", 91]],
+  "start of": [["the", 98], ["this", 94], ["every", 90]],
+  "out of": [["the", 97], ["memory", 94], ["date", 92], ["sync", 90]],
+  "for example": [["if", 96], ["you", 95], ["the", 93], ["when", 91]],
+  "right now": [["i", 96], ["we", 94], ["the", 92], ["it", 90]],
+  "step by": [["step", 99]],
+  "is a": [["great", 97], ["good", 95], ["simple", 94], ["better", 92], ["fast", 90], ["new", 88]],
+  "for a": [["few", 97], ["quick", 95], ["new", 94], ["long", 92], ["better", 90]],
+  "with a": [["few", 96], ["simple", 95], ["clear", 93], ["new", 91], ["great", 89]],
+  "in a": [["few", 97], ["way", 95], ["single", 93], ["clean", 91], ["new", 89]],
+  "have to": [["be", 97], ["do", 95], ["check", 93], ["make", 91], ["wait", 89]],
+  "will be": [["available", 96], ["able", 95], ["ready", 93], ["great", 91], ["happy", 89]],
+  "would be": [["great", 97], ["helpful", 95], ["awesome", 93], ["nice", 92], ["better", 90]],
+  "best regards": [["and", 94]],
+  "kind regards": [["and", 94]],
 };
 
 function isCleanEnglishWord(w, alphaSet) {
@@ -555,16 +636,16 @@ async function main() {
       if (!word || BLOCKED_WORDS.has(word)) return;
       moreMap.delete(word);
       const prev = coreMap.get(word);
-      const extra = TOP_FORMAL_BOOST.has(word) ? 450 : 0;
+      const extra = TOP_FORMAL_BOOST.has(word) ? 220 : 0;
       const freq = Math.max(prev?.freq || 0, baseFreq) + extra;
       coreMap.set(word, { word, freq, category, tone });
     });
   };
 
-  applyCurated(CURATED_TECH, 9100, "tech", "tech");
-  applyCurated(CURATED_FORMAL, 8900, "business", "formal");
-  applyCurated(CURATED_ACADEMIC, 8850, "academic", "academic");
-  applyCurated(CURATED_EVERYDAY, 8800, "general", "neutral");
+  applyCurated(CURATED_EVERYDAY, 9000, "general", "neutral");
+  applyCurated(CURATED_TECH, 8950, "tech", "tech");
+  applyCurated(CURATED_FORMAL, 8850, "business", "formal");
+  applyCurated(CURATED_ACADEMIC, 8800, "academic", "academic");
 
   const coreDict = Array.from(coreMap.values()).sort((a, b) => b.freq - a.freq || a.word.localeCompare(b.word));
   const moreDict = Array.from(moreMap.values()).sort((a, b) => b.freq - a.freq || a.word.localeCompare(b.word));
@@ -583,6 +664,7 @@ async function main() {
     const lines = count2wRaw.split(/\r?\n/);
     let maxCount = 0;
     const parsed = [];
+    const isBigramWord = (w) => w === "a" || w === "i" || (w.length >= 2 && allowedWords.has(w));
     for (const line of lines) {
       if (!line) continue;
       const tab = line.indexOf("\t");
@@ -590,11 +672,10 @@ async function main() {
       const pair = line.slice(0, tab).trim().toLowerCase();
       const cnt = Number(line.slice(tab + 1).trim());
       const sp = pair.indexOf(" ");
-      if (sp <= 0 || !Number.isFinite(cnt) || cnt < 250000) continue;
+      if (sp <= 0 || !Number.isFinite(cnt) || cnt < 70000) continue;
       const w1 = pair.slice(0, sp);
       const w2 = pair.slice(sp + 1);
-      if (w1 === w2 || w1.length < 2 || w2.length < 2) continue;
-      if (!allowedWords.has(w1) || !allowedWords.has(w2)) continue;
+      if (w1 === w2 || !isBigramWord(w1) || !isBigramWord(w2)) continue;
       if (BLOCKED_WORDS.has(w1) || BLOCKED_WORDS.has(w2)) continue;
       if (cnt > maxCount) maxCount = cnt;
       parsed.push([w1, w2, cnt]);
@@ -623,13 +704,13 @@ async function main() {
       return bMax - aMax;
     })
     .map(([k]) => k)
-    .slice(0, 4500);
+    .slice(0, 9500);
   const bigramsOut = {};
   let totalPairs = 0;
   for (const prev of sortedPrev) {
     const entries = Array.from(bigramCollector.get(prev).entries())
       .sort((a, b) => b[1] - a[1])
-      .slice(0, 8);
+      .slice(0, 12);
     if (entries.length) {
       bigramsOut[prev] = entries;
       totalPairs += entries.length;

@@ -126,7 +126,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       if (includeMore) await ensureMoreReady();
 
       const text = msg.payload?.text || "";
-      const limit = includeMore ? 10 : 4;
+      const limit = includeMore ? 12 : 5;
       const res = engine.suggest(text, {
         limit,
         tone: site.tone,

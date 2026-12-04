@@ -9,7 +9,35 @@ export const DEFAULT_PROFILE = {
   city: "Bengaluru",
 };
 
-const PURE_ENGLISH_INPUT_RE = /^[a-z]{2,24}(?:[-'][a-z]{1,14})?$/;
+const PURE_ENGLISH_INPUT_RE = /^(?:[ai]|[a-z]{2,24}(?:[-'][a-z]{1,14})?)$/;
+
+const TRAIL_FALLBACK = {
+  neutral: ["is", "the", "and", "to", "in", "for", "with", "that", "on", "can"],
+  formal: ["is", "will", "the", "regarding", "please", "with", "for", "and", "to", "in"],
+  tech: ["is", "with", "for", "using", "in", "to", "and", "the", "that", "can"],
+  academic: ["is", "of", "the", "in", "that", "with", "for", "and", "to", "as"],
+};
+
+function fastTypoCandidates(wordMap, moreWordMap, query) {
+  const out = [];
+  const seen = new Set([query]);
+  const pushIfValid = (cand) => {
+    if (seen.has(cand)) return;
+    seen.add(cand);
+    const entry = wordMap.get(cand) || moreWordMap.get(cand);
+    if (entry) out.push({ entry, distance: 1 });
+  };
+  for (let i = 0; i < query.length - 1; i++) {
+    if (query[i] === query[i + 1]) continue;
+    pushIfValid(query.slice(0, i) + query[i + 1] + query[i] + query.slice(i + 2));
+  }
+  if (query.length >= 4) {
+    for (let i = 0; i < query.length; i++) {
+      pushIfValid(query.slice(0, i) + query.slice(i + 1));
+    }
+  }
+  return out;
+}
 
 const TRIGGER_RULES = [
   { regex: /(?:my\s+name\s+is|hello,?\s+(?:i\s+am|i'm))\s*$/i, field: "name", label: "Personal Name" },
@@ -63,7 +91,8 @@ const CONTRACTIONS = {
 const STOP_WORDS = new Set(["the", "and", "of", "in", "a", "an", "to", "is", "it", "for", "on", "with", "that", "as"]);
 
 export function isPureEnglishWord(word) {
-  return Boolean(word && PURE_ENGLISH_INPUT_RE.test(String(word).toLowerCase().trim()));
+  const clean = String(word || "").toLowerCase().trim();
+  return Boolean(clean && PURE_ENGLISH_INPUT_RE.test(clean));
 }
 
 export function linearPrefixScan(entriesArray, prefix, limit = 8) {
@@ -129,7 +158,7 @@ function scoreCandidate(
   if (tier === "fuzzy") {
     penalty = 3.2 * Math.max(1, editDistance);
     reasons.push(`Typo recovery d=${editDistance} (−${penalty.toFixed(1)})`);
-  } else if ((tier === "bigram" || tier === "trigram") && STOP_WORDS.has(entry.word) && trigramBoost === 0) {
+  } else if ((tier === "bigram" || tier === "trigram") && STOP_WORDS.has(entry.word) && trigramBoost === 0 && bigramBoost < 90) {
     penalty += 1.8;
   } else if (tier === "exact") {
     reasons.push(fromMore ? "Extended prefix match" : "Exact prefix match");
@@ -165,14 +194,20 @@ export class AutocompleteEngine {
     this.wordMap = new Map();
     this.moreWordMap = new Map();
     this.entriesArray = [];
+    this._cache = new Map();
     this.telemetry = {
       totalQueries: 0, totalAccepts: 0, totalCharsSaved: 0,
       trieMsHistory: [], linearMsHistory: [],
     };
   }
 
+  _clearCache() {
+    this._cache.clear();
+  }
+
   setProfile(updates) {
     this.profile = { ...this.profile, ...updates };
+    this._clearCache();
   }
 
   loadAll({ dictionary = [], moreDictionary = [], bigrams = {}, trigrams = {} } = {}) {
@@ -205,6 +240,7 @@ export class AutocompleteEngine {
     }
 
     const loadMs = Number((nowPerf() - t0).toFixed(2));
+    this._clearCache();
     return {
       wordCount: this.wordMap.size,
       coreWordCount: this.wordMap.size,
@@ -240,6 +276,7 @@ export class AutocompleteEngine {
       added += 1;
     }
     if (rebuildArray) this.entriesArray = Array.from(this.wordMap.values());
+    this._clearCache();
     return added;
   }
 
@@ -280,6 +317,7 @@ export class AutocompleteEngine {
     this.wordMap.set(word, entry);
     this.exactTrie.insert(word, entry);
     if (rebuildArray) this.entriesArray = Array.from(this.wordMap.values());
+    this._clearCache();
     return entry;
   }
 
@@ -289,11 +327,13 @@ export class AutocompleteEngine {
       const res = this.exactTrie.delete(word, word);
       this.wordMap.delete(word);
       this.entriesArray = Array.from(this.wordMap.values());
+      this._clearCache();
       return res;
     }
     if (this.moreWordMap.has(word)) {
       const res = this.moreTrie.delete(word, word);
       this.moreWordMap.delete(word);
+      this._clearCache();
       return res;
     }
     return { deleted: false, prunedNodes: 0 };
@@ -323,7 +363,11 @@ export class AutocompleteEngine {
       if (entry) {
         entry.userClicks += 1;
         entry.lastUsedAt = now;
-        if (entry.fromMore) this.addWord({ ...entry, fromMore: false });
+        if (entry.fromMore) {
+          this.addWord({ ...entry, fromMore: false });
+        } else {
+          this.exactTrie.updateFreq(lower, Math.max(entry.freq || 100, 7500 + entry.userClicks * 600));
+        }
       } else if (isPureEnglishWord(lower)) {
         this.addWord({ word: lower, freq: 600, category: "custom", userClicks: 1, lastUsedAt: now, isCustom: true });
       }
@@ -331,9 +375,10 @@ export class AutocompleteEngine {
     const p1 = (prevWord || "").toLowerCase().trim();
     const p2 = (prev2Word || "").toLowerCase().trim();
     if (p1 && clean && /^[a-z][a-z'\s-]*$/i.test(clean)) {
-      this._recordBigram(p1, lower, 18);
-      if (p2) this._recordTrigram(p2, p1, lower, 24);
+      this._recordBigram(p1, lower, 65);
+      if (p2) this._recordTrigram(p2, p1, lower, 75);
     }
+    this._clearCache();
     const saved = Math.max(0, clean.length - (typedPrefix || "").length);
     this.telemetry.totalAccepts += 1;
     this.telemetry.totalCharsSaved += saved;
@@ -362,20 +407,29 @@ export class AutocompleteEngine {
       }
     }
     if (p1 && w && p1 !== w) {
-      this._recordBigram(p1, w, 10);
+      this._recordBigram(p1, w, 55);
       this.learnedNgrams.bigrams.push([p1, w]);
       if (this.learnedNgrams.bigrams.length > 300) this.learnedNgrams.bigrams.shift();
     }
     if (p2 && p1 && w) {
-      this._recordTrigram(p2, p1, w, 16);
+      this._recordTrigram(p2, p1, w, 65);
       this.learnedNgrams.trigrams.push([`${p2} ${p1}`, w]);
       if (this.learnedNgrams.trigrams.length > 300) this.learnedNgrams.trigrams.shift();
     }
+    this._clearCache();
     return true;
   }
 
   suggest(textBeforeCursor, { limit = 8, tone = "neutral", runBenchmark = true, enableFuzzy = true, includeMore = false } = {}) {
     const raw = textBeforeCursor || "";
+    const cacheKey = `${raw}\0${limit}\0${tone}\0${enableFuzzy ? 1 : 0}\0${includeMore ? 1 : 0}`;
+    if (!runBenchmark && this._cache.has(cacheKey)) {
+      const hit = this._cache.get(cacheKey);
+      this._cache.delete(cacheKey);
+      this._cache.set(cacheKey, hit);
+      if (hit.activeToken.length >= 1 || hit.suggestions.length > 0) this.telemetry.totalQueries += 1;
+      return hit;
+    }
     const trailingSpace = /\s$/.test(raw);
     const tokens = raw.trim().split(/\s+/).filter(Boolean);
     const activeToken = trailingSpace ? "" : tokens[tokens.length - 1] || "";
@@ -455,6 +509,27 @@ export class AutocompleteEngine {
             category: entry.category,
             replaceToken: false,
             score: sc.total + 2,
+            breakdown: sc.breakdown,
+            userClicks: entry.userClicks || 0,
+          });
+        }
+      }
+
+      if (tokens.length > 0 && cands.size < Math.min(limit, 4)) {
+        const pool = TRAIL_FALLBACK[tone] || TRAIL_FALLBACK.neutral;
+        for (let i = 0; i < pool.length && cands.size < Math.min(limit, 5); i++) {
+          const fw = pool[i];
+          if (fw === prevWord || cands.has(fw)) continue;
+          const entry = this.wordMap.get(fw) || { word: fw, freq: 2200 - i * 80, category: "general", tone: "neutral", userClicks: 0, lastUsedAt: 0 };
+          const sc = scoreCandidate(entry, { tier: "bigram", activeTone: tone, bigramBoost: Math.max(8, 28 - i * 3) });
+          put({
+            word: entry.word,
+            display: formatDisplayCase(entry.word, { capitalizeFirst }),
+            tier: "bigram",
+            meta: "Flow",
+            category: entry.category,
+            replaceToken: false,
+            score: sc.total,
             breakdown: sc.breakdown,
             userClicks: entry.userClicks || 0,
           });
@@ -540,8 +615,26 @@ export class AutocompleteEngine {
         }
       }
 
+      if (enableFuzzy && cleanActive.length >= 2 && cands.size < limit) {
+        for (const { entry, distance } of fastTypoCandidates(this.wordMap, this.moreWordMap, cleanActive)) {
+          if (entry.word === cleanActive || cands.has(entry.word)) continue;
+          const sc = scoreCandidate(entry, { tier: "fuzzy", editDistance: distance, activeTone: tone });
+          put({
+            word: entry.word,
+            display: formatDisplayCase(entry.word, { capitalizeFirst }),
+            tier: "fuzzy",
+            editDistance: distance,
+            category: entry.category,
+            replaceToken: true,
+            score: sc.total + 1.2,
+            breakdown: sc.breakdown,
+            userClicks: entry.userClicks || 0,
+          });
+        }
+      }
+
       if (enableFuzzy && cands.size < Math.min(limit, 5) && cleanActive.length >= 3) {
-        const fz = fuzzySearchTrie(this.exactTrie, cleanActive, { maxResults: 10 });
+        const fz = fuzzySearchTrie(this.exactTrie, cleanActive, { maxResults: 8, maxVisited: 900 });
         trace.nodesVisited += fz.nodesVisited;
         for (const { entry, distance } of fz.matches) {
           if (entry.word === cleanActive || cands.has(entry.word)) continue;
@@ -592,7 +685,7 @@ export class AutocompleteEngine {
       }
     }
 
-    return {
+    const result = {
       suggestions, ghostText, tierUsed, activeToken: cleanActive, prevWord, prev2Word, trailingSpace, trace, hasMore,
       metrics: {
         trieMs, linearMs, speedup: linearMs > 0 ? Number((linearMs / trieMs).toFixed(1)) : 0,
@@ -602,6 +695,14 @@ export class AutocompleteEngine {
         moreSize: this.moreWordMap.size,
       },
     };
+    if (!runBenchmark) {
+      if (this._cache.size >= 128) {
+        const oldest = this._cache.keys().next().value;
+        this._cache.delete(oldest);
+      }
+      this._cache.set(cacheKey, result);
+    }
+    return result;
   }
 
   getTelemetry() {
@@ -649,6 +750,7 @@ export class AutocompleteEngine {
       this.telemetry.totalAccepts = st.telemetry.totalAccepts || 0;
       this.telemetry.totalCharsSaved = st.telemetry.totalCharsSaved || 0;
     }
+    this._clearCache();
   }
 }
 

@@ -148,4 +148,23 @@ test("12. Chrome extension site targeting defaults to All Sites (excluding code 
   assert.equal(paused.reason, "paused_site");
 });
 
-console.log(`\nSummary: ${passed}/13 tests passed.\n`);
+test("14. Articles, prompt trigrams, flow fallback & fast typos ('write a ', 'how do ', 'teh')", () => {
+  const writeA = engine.suggest("write a ", { limit: 5, runBenchmark: false }).suggestions.map((s) => s.word);
+  assert.ok(writeA.length >= 4 && writeA.includes("clear"), `Expected strong suggestions for 'write a ', got ${writeA}`);
+
+  const howDo = engine.suggest("how do ", { limit: 5, runBenchmark: false }).suggestions.map((s) => s.display);
+  assert.ok(howDo[0] === "I" || howDo[0] === "you", `Expected pronoun first for 'how do ', got ${howDo}`);
+
+  const typo = engine.suggest("teh", { limit: 5, runBenchmark: false }).suggestions.map((s) => s.word);
+  assert.ok(typo.includes("the"), `Expected fast transposition typo fix 'teh' -> 'the', got ${typo}`);
+
+  const flow = engine.suggest("xyzzynonexistent ", { limit: 5, runBenchmark: false }).suggestions.map((s) => s.word);
+  assert.ok(flow.length >= 4, `Expected fallback continuations after unseen word, got ${flow}`);
+
+  // Cached hit should return identical result cleanly
+  const hit1 = engine.suggest("explain the ", { limit: 5, runBenchmark: false });
+  const hit2 = engine.suggest("explain the ", { limit: 5, runBenchmark: false });
+  assert.deepEqual(hit1.suggestions.map((s) => s.word), hit2.suggestions.map((s) => s.word));
+});
+
+console.log(`\nSummary: ${passed}/14 tests passed.\n`);

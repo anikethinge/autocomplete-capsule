@@ -146,6 +146,22 @@ export class PrefixTrie {
     return { matches, trace };
   }
 
+  /** Propagate a boosted frequency along an inserted word's Trie path so MaxHeap respects learning. */
+  updateFreq(key, newFreq) {
+    if (!key) return false;
+    const norm = key.toLowerCase();
+    const freq = Number(newFreq || 0);
+    let node = this.root;
+    if (freq > node.maxFreq) node.maxFreq = freq;
+    for (const ch of norm) {
+      const next = node.children.get(ch);
+      if (!next) return false;
+      node = next;
+      if (freq > node.maxFreq) node.maxFreq = freq;
+    }
+    return node.isEnd;
+  }
+
   delete(key, wordToMatch = null) {
     if (!key) return { deleted: false, prunedNodes: 0 };
     const norm = key.toLowerCase();
@@ -187,7 +203,7 @@ export class PrefixTrie {
   }
 }
 
-export function fuzzySearchTrie(trie, rawQuery, { maxEdits = null, maxResults = 10, maxVisited = 2500 } = {}) {
+export function fuzzySearchTrie(trie, rawQuery, { maxEdits = null, maxResults = 10, maxVisited = 900 } = {}) {
   const query = (rawQuery || "").toLowerCase().trim();
   if (query.length < 2) return { matches: [], nodesVisited: 0 };
   const allowed = maxEdits ?? (query.length <= 4 ? 1 : 2);
@@ -199,7 +215,7 @@ export function fuzzySearchTrie(trie, rawQuery, { maxEdits = null, maxResults = 
 
   function collectSubtree(startNode, dist) {
     const q = [startNode];
-    let h = 0, budget = 14;
+    let h = 0, budget = 10;
     while (h < q.length && budget-- > 0) {
       const n = q[h++];
       if (n.isEnd) {
@@ -234,10 +250,10 @@ export function fuzzySearchTrie(trie, rawQuery, { maxEdits = null, maxResults = 
         }
       }
     }
-    if (dist <= allowed && depth >= qLen - allowed && matches.length < maxResults * 3) {
+    if (dist <= allowed && depth >= qLen - allowed && matches.length < maxResults * 2) {
       collectSubtree(node, dist);
     }
-    if (minVal <= allowed && depth < qLen + allowed + 3) {
+    if (minVal <= allowed && depth < qLen + allowed + 2) {
       for (const [nCh, child] of node.children.entries()) {
         if (nodesVisited >= maxVisited) break;
         dfs(child, nCh, row, depth + 1);
@@ -245,7 +261,13 @@ export function fuzzySearchTrie(trie, rawQuery, { maxEdits = null, maxResults = 
     }
   }
 
-  for (const [ch, child] of trie.root.children.entries()) {
+  const firstCh = query[0];
+  const rootEntries = Array.from(trie.root.children.entries()).sort(([a], [b]) => {
+    if (a === firstCh) return -1;
+    if (b === firstCh) return 1;
+    return 0;
+  });
+  for (const [ch, child] of rootEntries) {
     if (nodesVisited >= maxVisited) break;
     dfs(child, ch, initRow, 1);
   }

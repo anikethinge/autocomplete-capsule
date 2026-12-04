@@ -113,7 +113,7 @@ function renderComposerCapsule(res) {
 
   pill.className = `floating-pill ${includeMore ? "shelf" : "bar"}`;
   if (!includeMore) {
-    const chips = res.suggestions.slice(0, 4).map((it, i) => {
+    const chips = res.suggestions.slice(0, 5).map((it, i) => {
       const badge = i === activeIndex ? "Tab" : i < 9 ? `+${i + 1}` : "";
       return `
         <li class="bar-chip ${i === activeIndex ? "on" : ""}" data-idx="${i}" role="option">
